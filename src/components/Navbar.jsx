@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Snowflake, Store, Wrench, User, LogOut, Shield } from 'lucide-react'
+import { Snowflake, Store, Wrench, User, LogOut, Shield, LayoutDashboard } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 export default function Navbar() {
@@ -26,11 +26,19 @@ export default function Navbar() {
             {user ? (
               <>
                 <NavLink to="/profile" icon={<User size={18} />} text="Perfil" />
+                
+                {/* LINK DO ADMIN - SÓ APARECE SE FOR ADMIN */}
+                {isAdmin && (
+                  <NavLink to="/admin" icon={<LayoutDashboard size={18} />} text="Admin" />
+                )}
+                
+                {/* BADGE DE ADMIN */}
                 {isAdmin && (
                   <span className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
                     <Shield size={14} /> Admin
                   </span>
                 )}
+                
                 <button
                   onClick={() => signOut()}
                   className="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors"

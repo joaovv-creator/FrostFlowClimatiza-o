@@ -33,21 +33,33 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe()
   }, [])
 
+  // BUSCAR PERFIL DO USUÁRIO NA TABELA CORRETA
   async function fetchProfile(userId) {
     const { data, error } = await supabase
-      .from('auth.users')
-      .select('role, avatar_url')
+      .from('profiles')  // ← MUDEI de 'auth.users' para 'profiles'
+      .select('role, avatar_url, full_name, is_admin')  // ← ADICIONEI is_admin
       .eq('id', userId)
       .single()
     
-    if (!error && data) setProfile(data)
+    if (!error && data) {
+      setProfile(data)
+    } else {
+      console.error('Erro ao buscar perfil:', error)
+    }
   }
 
+  // CADASTRO DE USUÁRIO
   async function signUp(email, password, fullName) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role: 'user' } }
+      options: { 
+        data: { 
+          full_name: fullName, 
+          role: 'user',
+          is_admin: false
+        } 
+      }
     })
     
     if (error) {
@@ -59,6 +71,7 @@ export function AuthProvider({ children }) {
     return true
   }
 
+  // LOGIN
   async function signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     
@@ -71,11 +84,13 @@ export function AuthProvider({ children }) {
     return true
   }
 
+  // LOGOUT
   async function signOut() {
     await supabase.auth.signOut()
     Swal.fire('Até logo!', 'Você saiu da conta.', 'info')
   }
 
+  // ATUALIZAR FOTO DE PERFIL
   async function updateAvatar(file) {
     if (!user) return
     
@@ -96,8 +111,9 @@ export function AuthProvider({ children }) {
       .from('avatars')
       .getPublicUrl(filePath)
 
+    // ← MUDEI de 'auth.users' para 'profiles'
     const { error: updateError } = await supabase
-      .from('auth.users')
+      .from('profiles')
       .update({ avatar_url: publicUrl })
       .eq('id', user.id)
 
@@ -110,7 +126,8 @@ export function AuthProvider({ children }) {
     Swal.fire('Sucesso!', 'Foto de perfil atualizada!', 'success')
   }
 
-  const isAdmin = profile?.role === 'admin'
+  // VERIFICAR SE É ADMIN (usando is_admin em vez de role)
+  const isAdmin = profile?.is_admin === true
 
   return (
     <AuthContext.Provider value={{
